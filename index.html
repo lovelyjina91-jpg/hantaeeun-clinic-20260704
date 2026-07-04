@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>한태은 오답 클리닉 · 영핏 지나티처</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; background: #eef2f2; color: #2d3436; min-height: 100vh; display: flex; justify-content: center; padding: 20px 14px 60px; }
+  .wrap { width: 100%; max-width: 560px; }
+  .card { background: #fff; border-radius: 16px; padding: 26px 22px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
+  h1 { font-size: 1.28rem; color: #2e7d6e; margin-bottom: 6px; }
+  .brand { font-size: 0.8rem; color: #8aa; letter-spacing: 0.02em; margin-bottom: 14px; }
+  .sub { font-size: 0.9rem; color: #6a7a7a; margin-bottom: 16px; line-height: 1.5; }
+  input[type=text] { width: 100%; padding: 13px; font-size: 1.05rem; border: 1.5px solid #cdd; border-radius: 10px; }
+  .btn { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 1.05rem; font-weight: bold; color: #fff; background: #2e7d6e; border: none; border-radius: 10px; cursor: pointer; }
+  .btn:disabled { background: #b8c4c2; cursor: default; }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: bold; color: #2e7d6e; background: #e2efec; border-radius: 20px; padding: 3px 10px; margin-bottom: 10px; }
+  .progress { font-size: 0.85rem; color: #789; margin-bottom: 10px; }
+  .qtext { font-size: 1.02rem; line-height: 1.7; margin-bottom: 16px; }
+  .qtext .stem { font-weight: bold; display: block; margin-bottom: 12px; }
+  .passage { background: #f7faf9; border: 1px solid #e3ebe9; border-radius: 10px; padding: 14px 15px; margin-bottom: 14px; font-weight: normal; line-height: 1.75; font-size: 0.98rem; }
+  .passage u { text-decoration: none; border-bottom: 2px solid #2e7d6e; padding-bottom: 1px; }
+  .mk { color: #2e7d6e; font-weight: bold; }
+  table.data { width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: 0.95rem; }
+  table.data th, table.data td { border: 1px solid #d5e0de; padding: 7px 8px; text-align: center; }
+  table.data th { background: #e8f1ef; color: #2e6b60; }
+  .unit { font-size: 0.78rem; color: #8aa; margin-bottom: 8px; }
+  .choice { display: block; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 9px; font-size: 1rem; line-height: 1.5; background: #f6f9f8; border: 1.5px solid #dde5e3; border-radius: 10px; cursor: pointer; }
+  .choice:hover { background: #eef5f3; }
+  .choice:active { background: #e2efec; }
+  .num { color: #2e7d6e; font-weight: bold; margin-right: 6px; }
+  .score-big { font-size: 2rem; font-weight: bold; color: #2e7d6e; text-align: center; margin: 10px 0; }
+  #submit-status { text-align: center; font-size: 0.92rem; margin: 12px 0; min-height: 1.2em; }
+  .exp { background: #f6f9f8; border-left: 4px solid #2e7d6e; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.93rem; line-height: 1.6; }
+  .exp.wrong { border-left-color: #c0392b; }
+  .exp .head { font-weight: bold; color: #2e7d6e; display: block; margin-bottom: 5px; }
+  .exp.wrong .head { color: #c0392b; }
+  .exp b { color: #2e7d6e; }
+  .exp.wrong b { color: #c0392b; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 시작 화면 -->
+  <div class="card" id="start-card">
+    <h1>한태은 오답 클리닉 🌱</h1>
+    <div class="brand">제공 · 영핏 지나티처</div>
+    <p class="sub">틀린 문제와 <b>같은 유형</b>의 변형문제 8개예요. (지칭추론·글의목적·도표)<br>천천히 풀고, 마지막에 <b>친절한 해설</b>을 꼭 읽어보세요!</p>
+    <input type="text" id="name-input" placeholder="이름을 입력하세요" maxlength="20" autocomplete="off">
+    <button class="btn" id="start-btn" disabled>시작하기</button>
+  </div>
+
+  <!-- 문제 화면 -->
+  <div class="card hidden" id="quiz-card">
+    <div class="progress" id="progress"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="choices"></div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="card hidden" id="result-card">
+    <h1>수고했어요, 태은! 🎉</h1>
+    <div class="brand">영핏 지나티처</div>
+    <div class="score-big" id="score-line"></div>
+    <div id="submit-status"></div>
+    <button class="btn" id="kakao-btn">지나티처에게 보낼 결과 복사하기 📋</button>
+    <div style="margin-top:22px">
+      <p class="sub" style="margin-bottom:10px;font-weight:bold">📝 전체 해설</p>
+      <div id="explanations"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ══════ 결과 자동 전송 (영핏 공통) ══════ */
+var ENGFIT_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbz5IC3cEtaBGW10qZhrjwtjdtGugmcmYb4ZTHS4k-1LOqTRYzW-LfoAPyFB_ShjAqNp/exec";
+
+async function engfitSubmit(r) {
+  var body = JSON.stringify(r);
+  try {
+    var res = await fetch(ENGFIT_SUBMIT_URL, { method: "POST", body: body });
+    var j = await res.json();
+    return j.ok === true;
+  } catch (e) {
+    try {
+      await fetch(ENGFIT_SUBMIT_URL, { method: "POST", mode: "no-cors", body: body });
+      return true;
+    } catch (e2) { return false; }
+  }
+}
+
+var _engfitSent = false;
+async function engfitSubmitWithStatus(r) {
+  if (_engfitSent) return; _engfitSent = true;
+  var el = document.getElementById("submit-status");
+  el.textContent = "결과 전송 중...";
+  el.style.color = "#888";
+  var ok = await engfitSubmit(r);
+  if (ok) { el.textContent = "✓ 결과가 지나티처에게 자동 전송되었어요"; el.style.color = "#2e7d6e"; }
+  else { el.textContent = "전송이 안 됐어요 — 아래 버튼으로 복사해서 카톡으로 보내주세요!"; el.style.color = "#c0392b"; }
+}
+
+/* ══════ 문제 데이터 ══════
+   type: refer(지칭추론)·purpose(글의목적)·graph(도표)
+   noshuffle:true → 보기 순서 고정(지문 번호와 연동되는 지칭추론)
+*/
+var QUESTIONS = [
+  /* ─ 유형1: 지칭추론 (원본 114 변형) ─ */
+  { tag: "지칭 추론 ①", noshuffle: true,
+    stem: "밑줄 친 부분이 가리키는 대상이 나머지 넷과 <b>다른</b> 것은?",
+    passage: "Emma was nervous before her first piano recital. Her teacher, Ms. Lopez, sat beside her backstage, and Emma tightly held <u><span class='mk'>①</span> her</u> hand for comfort. \"You'll do great,\" Ms. Lopez whispered, patting <u><span class='mk'>②</span> her</u> on the shoulder. When it was time, Emma walked onto the stage as the audience clapped for <u><span class='mk'>③</span> her</u>. She played beautifully, and <u><span class='mk'>④</span> her</u> fingers moved with confidence. When the music ended, everyone stood up to cheer for <u><span class='mk'>⑤</span> her</u>.",
+    choices: ["① her hand — 위로받으려 Emma가 잡은 손", "② her — Ms. Lopez가 어깨를 토닥임", "③ her — 관객이 박수를 보냄", "④ her fingers — 자신 있게 움직임", "⑤ her — 모두가 응원함"],
+    answer: "① her hand — 위로받으려 Emma가 잡은 손",
+    exp: "②③④⑤ her는 모두 주인공 <b>Emma</b>를 가리켜요(어깨를 토닥이고, 관객이 박수치고, Emma의 손가락이 움직이고, 모두가 Emma를 응원). 하지만 ① 'her hand'는 Emma가 위로받으려고 <b>잡은 손</b>, 즉 <b>Lopez 선생님</b>의 손이에요. 동작의 '주체'와 '대상'을 구분하는 게 핵심이에요!" },
+
+  { tag: "지칭 추론 ②", noshuffle: true,
+    stem: "밑줄 친 부분이 가리키는 대상이 나머지 넷과 <b>다른</b> 것은?",
+    passage: "Grandmother was teaching Lily how to bake bread. Lily rolled up her sleeves and stood on a stool to reach the table. Grandmother let Lily knead the dough first, and <u><span class='mk'>①</span> her</u> small hands pressed it flat. When flour puffed up, it landed on <u><span class='mk'>②</span> her</u> nose and made her sneeze. Grandmother laughed and wiped <u><span class='mk'>③</span> her</u> cheeks clean with a towel. Then Grandmother shaped the loaf with <u><span class='mk'>④</span> her</u> wrinkled hands and slid it into the oven. At last the warm bread was ready, and Lily clapped <u><span class='mk'>⑤</span> her</u> hands with joy.",
+    choices: ["① her small hands — 반죽을 눌러 폄", "② her nose — 밀가루가 묻음", "③ her cheeks — 수건으로 닦아줌", "④ her wrinkled hands — 빵 모양을 빚음", "⑤ her hands — 기뻐서 손뼉 침"],
+    answer: "④ her wrinkled hands — 빵 모양을 빚음",
+    exp: "①②③⑤ her는 모두 <b>Lily</b>를 가리켜요(작은 손, 코, 뺨, 손뼉). ④ 'her wrinkled hands(<b>주름진</b> 손)'는 빵을 빚는 <b>할머니</b>의 손이에요. 밑줄 주변의 형용사(small vs wrinkled)가 누구인지 알려주는 단서가 될 때가 많아요." },
+
+  /* ─ 유형2: 지칭추론 (원본 107 변형, 역할 반전) ─ */
+  { tag: "지칭 추론 ③", noshuffle: true,
+    stem: "밑줄 친 부분이 가리키는 대상이 나머지 넷과 <b>다른</b> 것은?",
+    passage: "A famous chef came to Kevin's school for a special lesson. Kevin was chosen to be the chef's assistant, and the whole class cheered for <u><span class='mk'>①</span> him</u> as he stepped up. The chef handed Kevin a knife and asked <u><span class='mk'>②</span> him</u> to chop the onions. Kevin's hands trembled, so the chef placed <u><span class='mk'>③</span> his</u> own hand over Kevin's to steady it. Little by little, <u><span class='mk'>④</span> he</u> began to relax and cut more smoothly. When the dish was finished, everyone clapped for <u><span class='mk'>⑤</span> him</u>.",
+    choices: ["① him — 무대에 오르자 반 아이들이 응원함", "② him — 셰프가 양파를 썰라고 부탁함", "③ his own hand — Kevin의 손 위에 겹쳐 얹음", "④ he — 점점 편안해져 매끄럽게 썰기 시작함", "⑤ him — 모두가 박수를 보냄"],
+    answer: "③ his own hand — Kevin의 손 위에 겹쳐 얹음",
+    exp: "①②④⑤ him/he는 모두 학생 <b>Kevin</b>을 가리켜요. ③ 'his own hand'는 Kevin의 손 위에 겹쳐 얹은 <b>셰프</b>의 손이에요. 'own(자신의)'이라는 단어가 나오면 앞의 <b>다른 사람</b>을 가리키는 경우가 많으니 특히 조심하세요!" },
+
+  { tag: "지칭 추론 ④", noshuffle: true,
+    stem: "밑줄 친 부분이 가리키는 대상이 나머지 넷과 <b>다른</b> 것은?",
+    passage: "During the school play, a boy named Daniel was nervous about his lines. His drama teacher, Mr. Reed, stood in the wings to support <u><span class='mk'>①</span> him</u>. When Daniel forgot a word, Mr. Reed whispered it so that only <u><span class='mk'>②</span> he</u> could hear. Daniel nodded and kept going, and the audience never noticed <u><span class='mk'>③</span> his</u> mistake. When the final curtain fell, the crowd clapped loudly for <u><span class='mk'>④</span> him</u>. Daniel then ran over and hugged <u><span class='mk'>⑤</span> him</u> to say thank you.",
+    choices: ["① him — 선생님이 그를 응원하려 무대 옆에 섬", "② he — 그만 들을 수 있게 속삭임", "③ his mistake — 관객이 알아채지 못함", "④ him — 관객이 큰 박수를 보냄", "⑤ him — Daniel이 달려가 껴안음"],
+    answer: "⑤ him — Daniel이 달려가 껴안음",
+    exp: "①②③④ him/he/his는 모두 <b>Daniel</b>을 가리켜요. ⑤ 'hugged him'에서 him은 Daniel이 고마워서 <b>껴안은 대상</b>, 즉 <b>Reed 선생님</b>이에요. '~를 안았다/고마워했다'처럼 행동의 대상이 되는 사람을 정확히 찾는 연습이 필요해요." },
+
+  /* ─ 유형3: 글의 목적 (원본 108 변형) ─ */
+  { tag: "글의 목적 ①",
+    stem: "다음 글의 <b>목적</b>으로 가장 적절한 것은?",
+    passage: "Dear Mr. Thompson,<br><br>I am writing about the tennis lessons my daughter has been taking at your center every Saturday. She truly enjoys them and has improved a lot. However, our family will be moving to another city next month because of my new job. Therefore, I would like to cancel her remaining lessons starting from July. Could you please let me know how the refund for the unused sessions will be handled? Thank you for your wonderful teaching.<br><br>Sincerely, Laura Bennett",
+    choices: ["딸의 테니스 수업을 취소하고 환불 방법을 문의하려고", "테니스 강습 시간표 변경을 요청하려고", "새로운 테니스 강좌 등록을 신청하려고", "강사의 훌륭한 지도에 감사 인사만 전하려고", "수업료 인상에 대해 항의하려고"],
+    answer: "딸의 테니스 수업을 취소하고 환불 방법을 문의하려고",
+    exp: "편지의 <b>핵심 요청</b>을 찾는 문제예요. 'I would like to <b>cancel</b> her remaining lessons(남은 수업을 취소하고 싶다)'와 '<b>refund</b>가 어떻게 처리되는지 알려달라'가 진짜 목적이에요. 앞부분의 칭찬(수업이 좋았다)은 예의상 하는 말일 뿐이라, 감사 인사(distractor)에 속으면 안 돼요. 목적은 주로 <b>글의 뒷부분</b>에 드러나요!" },
+
+  { tag: "글의 목적 ②",
+    stem: "다음 글의 <b>목적</b>으로 가장 적절한 것은?",
+    passage: "Dear Ms. Carter,<br><br>Thank you for organizing this year's school science fair. I am a parent volunteer, and I would be happy to help on the day of the event. I can assist with setting up the display tables in the morning and guiding visitors to each classroom. Please let me know what time I should arrive and where I should report first. I look forward to making the fair a success.<br><br>Best regards, Mr. Kim",
+    choices: ["과학 박람회 자원봉사를 자원하며 세부 사항을 문의하려고", "과학 박람회 행사를 취소해 달라고 요청하려고", "과학 박람회 참가 신청서를 제출하려고", "자녀의 과학 프로젝트 점수에 이의를 제기하려고", "박람회 장소 변경을 알리려고"],
+    answer: "과학 박람회 자원봉사를 자원하며 세부 사항을 문의하려고",
+    exp: "'I would be happy to <b>help</b>(기꺼이 돕겠다)'와 'let me know <b>what time I should arrive</b>(몇 시에 도착해야 하는지 알려달라)'가 핵심이에요. 즉 과학 박람회에 <b>자원봉사를 자원하고 세부 사항을 문의</b>하는 편지예요. 목적 문제는 글쓴이가 상대에게 <b>무엇을 부탁·요청</b>하는지를 찾으면 답이 보여요." },
+
+  /* ─ 유형4: 도표 불일치 (원본 110 변형) ─ */
+  { tag: "도표 ①",
+    stem: "다음 표의 내용과 <b>일치하지 않는</b> 것은?",
+    passage: "아래는 어느 중학교 학생들이 좋아하는 <b>방과 후 활동</b>을 남녀로 나눠 조사한 결과예요.<div class='unit'>단위: %</div><table class='data'><tr><th>활동</th><th>남학생</th><th>여학생</th></tr><tr><td>Sports</td><td>40</td><td>20</td></tr><tr><td>Gaming</td><td>30</td><td>10</td></tr><tr><td>Reading</td><td>15</td><td>40</td></tr><tr><td>Art</td><td>15</td><td>30</td></tr></table>",
+    choices: ["Sports was the most popular activity among boys.", "Reading was chosen by more girls than boys.", "Gaming was three times as popular among boys as among girls.", "The biggest gap between boys and girls was in Sports.", "Among girls, Art was more popular than Gaming."],
+    answer: "The biggest gap between boys and girls was in Sports.",
+    exp: "남녀 비율의 <b>차이(gap)</b>를 계산해봐요. Sports 40-20=<b>20</b>, Gaming 30-10=<b>20</b>, Reading 40-15=<b>25</b>, Art 30-15=<b>15</b>. 차이가 가장 큰 활동은 <b>Reading(25)</b>이에요. 그러니 '차이가 가장 큰 활동은 Sports'라는 설명은 표와 <b>일치하지 않아요</b>. 도표 문제에서 the biggest·the most 같은 <b>최상급</b>이 나오면 반드시 실제 수치를 계산해 확인하세요!" },
+
+  { tag: "도표 ②",
+    stem: "다음 표의 내용과 <b>일치하지 않는</b> 것은?",
+    passage: "아래는 어느 박물관의 <b>계절별 방문객 수</b>를 두 해에 걸쳐 조사한 결과예요.<div class='unit'>단위: 천 명</div><table class='data'><tr><th>계절</th><th>2022</th><th>2023</th></tr><tr><td>Spring</td><td>30</td><td>40</td></tr><tr><td>Summer</td><td>50</td><td>45</td></tr><tr><td>Fall</td><td>20</td><td>35</td></tr><tr><td>Winter</td><td>25</td><td>25</td></tr></table>",
+    choices: ["In spring, the number of visitors increased from 2022 to 2023.", "Summer had the most visitors in both years.", "Fall showed the largest increase between the two years.", "Winter was the only season with no change between the two years.", "In 2023, Fall had more visitors than Spring."],
+    answer: "In 2023, Fall had more visitors than Spring.",
+    exp: "2023년 <b>가을(Fall)</b>은 35천 명, <b>봄(Spring)</b>은 40천 명이에요. 그러니 '2023년에 가을이 봄보다 방문객이 많았다'는 설명은 표와 <b>반대</b>예요(가을 35 &lt; 봄 40). 참고로 나머지는 모두 맞아요: 봄은 30→40으로 늘었고, 여름은 두 해 모두 가장 많고, 가을은 +15로 증가폭이 가장 크고, 겨울만 25→25로 변화가 없어요. 비교 표현(more/less than)이 나오면 <b>두 숫자를 직접 비교</b>하는 게 안전해요." }
+];
+
+/* ══════ 보기 위치 균형 셔플 ══════ */
+function fisherYates(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* 섞을 수 있는 문항(noshuffle 아님)만 대상으로,
+   정답 위치를 1~5에 균등 분산(쏠림 방지) */
+function shuffleChoices() {
+  var idxs = [];
+  QUESTIONS.forEach(function (q, i) { if (!q.noshuffle) idxs.push(i); });
+  var n = idxs.length, base = Math.floor(n / 5), rem = n % 5;
+  var pool = [];
+  for (var p = 0; p < 5; p++) for (var k = 0; k < base; k++) pool.push(p);
+  var extraPos = fisherYates([0,1,2,3,4]).slice(0, rem);
+  extraPos.forEach(function (p) { pool.push(p); });
+  pool = fisherYates(pool);
+  idxs = fisherYates(idxs.slice());
+  idxs.forEach(function (qi, order) {
+    var q = QUESTIONS[qi];
+    var target = pool[order];
+    var arr = fisherYates(q.choices.slice());
+    var ai = arr.indexOf(q.answer);
+    if (target >= arr.length) target = arr.length - 1;
+    var t = arr[target]; arr[target] = arr[ai]; arr[ai] = t;
+    q.choices = arr;
+  });
+}
+
+/* ══════ 진행 로직 ══════ */
+var studentName = "";
+var current = 0;
+var correctCount = 0;
+var wrongNumbers = [];
+var answersLog = [];
+var startTime = 0;
+
+var nameInput = document.getElementById("name-input");
+var startBtn = document.getElementById("start-btn");
+
+nameInput.addEventListener("input", function () {
+  startBtn.disabled = nameInput.value.trim().length === 0;
+});
+
+startBtn.addEventListener("click", function () {
+  studentName = nameInput.value.trim();
+  if (!studentName) return;
+  shuffleChoices();
+  startTime = Date.now();
+  document.getElementById("start-card").classList.add("hidden");
+  document.getElementById("quiz-card").classList.remove("hidden");
+  showQuestion();
+});
+
+var CIRCLED = ["①", "②", "③", "④", "⑤"];
+
+function showQuestion() {
+  var q = QUESTIONS[current];
+  document.getElementById("progress").textContent = "문제 " + (current + 1) + " / " + QUESTIONS.length + "  ·  " + q.tag;
+  var html = "<span class='tag'>" + q.tag + "</span>";
+  html += "<span class='stem'>Q" + (current + 1) + ". " + q.stem + "</span>";
+  if (q.passage) html += "<div class='passage'>" + q.passage + "</div>";
+  document.getElementById("qtext").innerHTML = html;
+  var box = document.getElementById("choices");
+  box.innerHTML = "";
+  q.choices.forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.className = "choice";
+    if (q.noshuffle) b.innerHTML = c;
+    else b.innerHTML = '<span class="num">' + CIRCLED[i] + "</span>" + c;
+    b.addEventListener("click", function () { pick(c); });
+    box.appendChild(b);
+  });
+  window.scrollTo(0, 0);
+}
+
+var locked = false;
+function pick(choice) {
+  if (locked) return; locked = true;
+  var q = QUESTIONS[current];
+  var ok = choice === q.answer;
+  if (ok) correctCount++;
+  else wrongNumbers.push(current + 1);
+  answersLog.push({ no: current + 1, ok: ok, chosen: choice, answer: q.answer });
+  setTimeout(function () {
+    locked = false;
+    current++;
+    if (current < QUESTIONS.length) showQuestion();
+    else showResult();
+  }, 250);
+}
+
+function labelOf(q, text) {
+  var i = q.choices.indexOf(text);
+  return i >= 0 ? CIRCLED[i] : "";
+}
+
+function showResult() {
+  document.getElementById("quiz-card").classList.add("hidden");
+  document.getElementById("result-card").classList.remove("hidden");
+  document.getElementById("score-line").textContent = correctCount + " / " + QUESTIONS.length + " 정답";
+
+  var expBox = document.getElementById("explanations");
+  QUESTIONS.forEach(function (q, i) {
+    var log = answersLog[i];
+    var d = document.createElement("div");
+    d.className = "exp" + (log.ok ? "" : " wrong");
+    var head;
+    if (log.ok) head = "Q" + (i + 1) + ". 정답! ✓ (" + q.tag + ")";
+    else head = "Q" + (i + 1) + ". 다시 볼까요 (내 답: " + labelOf(q, log.chosen) + " → 정답: " + labelOf(q, q.answer) + ")";
+    d.innerHTML = "<span class='head'>" + head + "</span>" + q.exp;
+    expBox.appendChild(d);
+  });
+
+  engfitSubmitWithStatus({
+    quizId: "clinic-hantaeeun-0704",
+    quizTitle: "한태은 오답 클리닉 (7/4)",
+    student: studentName,
+    score: correctCount,
+    total: QUESTIONS.length,
+    wrong: wrongNumbers,
+    durationSec: Math.round((Date.now() - startTime) / 1000),
+    detail: answersLog
+  });
+}
+
+document.getElementById("kakao-btn").addEventListener("click", function () {
+  var mins = Math.floor((Date.now() - startTime) / 60000);
+  var msg = "[한태은 오답 클리닉 결과]\n제공: 영핏 지나티처\n학생: " + studentName +
+            "\n점수: " + correctCount + " / " + QUESTIONS.length +
+            "\n틀린 문항: " + (wrongNumbers.length ? wrongNumbers.join(", ") + "번" : "없음 (다 맞았어요!)") +
+            "\n소요 시간: 약 " + mins + "분";
+  navigator.clipboard.writeText(msg).then(function () {
+    document.getElementById("kakao-btn").textContent = "복사 완료! 카톡에 붙여넣기 하세요 ✓";
+  }).catch(function () {
+    prompt("아래 내용을 길게 눌러 복사하세요", msg);
+  });
+});
+</script>
+</body>
+</html>
